@@ -5,6 +5,8 @@ import { useTranslation } from "@/lib/i18n";
 import { useRobotStore } from "@/store/useRobotStore";
 import { MapPin, Layers, Navigation } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 interface Zone {
   id: string;
@@ -29,7 +31,7 @@ const defaultZones: Zone[] = [
   {
     id: "z2",
     name: "Crop Zone B",
-    color: "#22c55e",
+    color: "#10b981",
     x: 200,
     y: 80,
     w: 100,
@@ -78,12 +80,16 @@ export default function FarmMapPage() {
     canvas.height = rect.height * dpr;
     ctx.scale(dpr, dpr);
 
+    // Get CSS variables for colors
+    const surfaceColor = "var(--surface)";
+    const borderColor = "var(--border)";
+
     // Background — farm grid
-    ctx.fillStyle = "#111827";
+    ctx.fillStyle = surfaceColor;
     ctx.fillRect(0, 0, rect.width, rect.height);
 
     // Grid lines
-    ctx.strokeStyle = "#1f2937";
+    ctx.strokeStyle = borderColor;
     ctx.lineWidth = 0.5;
     for (let x = 0; x < rect.width; x += 20) {
       ctx.beginPath();
@@ -99,7 +105,7 @@ export default function FarmMapPage() {
     }
 
     // Farm boundary
-    ctx.strokeStyle = "#22c55e44";
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.3)";
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);
     ctx.strokeRect(20, 30, rect.width - 40, rect.height - 60);
@@ -108,20 +114,20 @@ export default function FarmMapPage() {
     // Zones
     zones.forEach((zone) => {
       const isSelected = selectedZone === zone.id;
-      ctx.fillStyle = zone.color + "20";
+      ctx.fillStyle = zone.color + "15";
       ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
-      ctx.strokeStyle = isSelected ? zone.color : zone.color + "60";
+      ctx.strokeStyle = isSelected ? zone.color : zone.color + "40";
       ctx.lineWidth = isSelected ? 2 : 1;
       ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
 
       // Zone label
-      ctx.fillStyle = zone.color + "cc";
-      ctx.font = "10px Inter, sans-serif";
-      ctx.fillText(zone.name, zone.x + 4, zone.y + 14);
+      ctx.fillStyle = zone.color;
+      ctx.font = "600 10px Inter, sans-serif";
+      ctx.fillText(zone.name, zone.x + 6, zone.y + 16);
     });
 
     // Robot path trail
-    ctx.strokeStyle = "#22c55e40";
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
     ctx.lineWidth = 2;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -134,16 +140,16 @@ export default function FarmMapPage() {
     // Robot dot
     ctx.beginPath();
     ctx.arc(robotPos.x, robotPos.y, 8, 0, Math.PI * 2);
-    ctx.fillStyle = isConnected ? "#22c55e" : "#ef4444";
+    ctx.fillStyle = isConnected ? "#10b981" : "#ef4444";
     ctx.fill();
     ctx.beginPath();
     ctx.arc(robotPos.x, robotPos.y, 12, 0, Math.PI * 2);
-    ctx.strokeStyle = isConnected ? "#22c55e40" : "#ef444440";
+    ctx.strokeStyle = isConnected ? "rgba(16, 185, 129, 0.2)" : "rgba(239, 68, 68, 0.2)";
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Robot label
-    ctx.fillStyle = "#22c55e";
+    ctx.fillStyle = "#10b981";
     ctx.font = "bold 9px Inter, sans-serif";
     ctx.fillText("ROBOT", robotPos.x - 16, robotPos.y - 16);
   }, [zones, robotPos, selectedZone, isConnected]);
@@ -166,79 +172,81 @@ export default function FarmMapPage() {
   };
 
   return (
-    <div className="page-container">
+    <div className="page-container flex flex-col gap-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-white">{t("farmMap.title")}</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("farmMap.title")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             {t("farmMap.subtitle")}
           </p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <Navigation className="w-4 h-4 text-green-400" />
-          <span className="text-xs text-green-400 font-medium">
-            {t("farmMap.coverage")}: {coverage}%
-          </span>
-        </div>
+        <Badge variant="outline" className="gap-1.5 h-7 px-2.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
+          <Navigation className="w-3.5 h-3.5" />
+          {t("farmMap.coverage")}: {coverage}%
+        </Badge>
       </div>
 
       {/* Map Canvas */}
-      <div className="glass-card overflow-hidden mb-4 animate-fade-in">
+      <Card className="overflow-hidden animate-fade-in shadow-subtle p-0 border border-border">
         <canvas
           ref={canvasRef}
           onClick={handleCanvasClick}
-          className="w-full h-[300px] cursor-crosshair touch-none"
+          className="w-full h-[300px] cursor-crosshair touch-none block"
         />
-      </div>
+      </Card>
 
       {/* Robot Position */}
-      <div className="glass-card p-3 mb-4 flex items-center justify-between animate-fade-in">
-        <div className="flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-green-400" />
-          <span className="text-sm text-slate-300">
+      <Card className="p-4 flex items-center justify-between animate-fade-in shadow-subtle">
+        <div className="flex items-center gap-2.5">
+          <div className="p-1.5 rounded-md bg-emerald-500/10">
+            <MapPin className="w-4 h-4 text-emerald-500" />
+          </div>
+          <span className="text-sm font-semibold tracking-tight text-foreground">
             {t("farmMap.robotPosition")}
           </span>
         </div>
-        <span className="text-xs font-mono text-green-400">
-          X: {robotPos.x.toFixed(0)} Y: {robotPos.y.toFixed(0)}
+        <span className="text-xs font-mono font-medium text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-md">
+          {robotPos.x.toFixed(0)}, {robotPos.y.toFixed(0)}
         </span>
-      </div>
+      </Card>
 
-      {/* Zone Legend */}
-      <h2 className="section-title flex items-center gap-2">
-        <Layers className="w-4 h-4 text-blue-400" />
-        {t("farmMap.zones")}
-      </h2>
-      <div className="space-y-2">
-        {zones.map((zone) => {
-          return (
-            <button
-              key={zone.id}
-              onClick={() =>
-                setSelectedZone(zone.id === selectedZone ? null : zone.id)
-              }
-              className={cn(
-                "w-full glass-card p-3 flex items-center gap-3 transition-all active:scale-[0.98]",
-                selectedZone === zone.id && "border-green-500/30 shadow-glow",
-              )}
-            >
-              <style
-                dangerouslySetInnerHTML={{
-                  __html: `.zone-${zone.id} { background-color: ${zone.color}; }`,
-                }}
-              />
-              <div className={`w-4 h-4 rounded zone-${zone.id}`} />
-              <span className="text-sm text-slate-300 flex-1 text-left">
-                {zone.name}
-              </span>
-              <span className="text-[10px] text-slate-500">
-                {zone.w}×{zone.h}m
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <section>
+        {/* Zone Legend */}
+        <h2 className="section-title flex items-center gap-2 mb-3">
+          <Layers className="w-4 h-4 text-muted-foreground" />
+          {t("farmMap.zones")}
+        </h2>
+        <div className="space-y-3">
+          {zones.map((zone) => {
+            return (
+              <button
+                key={zone.id}
+                onClick={() =>
+                  setSelectedZone(zone.id === selectedZone ? null : zone.id)
+                }
+                className={cn(
+                  "w-full bg-surface border rounded-xl p-3 flex items-center gap-4 transition-all active:scale-[0.98]",
+                  selectedZone === zone.id ? "border-emerald-500 shadow-sm ring-1 ring-emerald-500/20" : "border-border hover:bg-surface-hover hover:border-muted-foreground/30",
+                )}
+              >
+                <style
+                  dangerouslySetInnerHTML={{
+                    __html: `.zone-${zone.id} { background-color: ${zone.color}; }`,
+                  }}
+                />
+                <div className={`w-3.5 h-3.5 rounded-sm zone-${zone.id} shadow-sm`} />
+                <span className="text-sm font-medium text-foreground flex-1 flex justify-start">
+                  {zone.name}
+                </span>
+                <span className="text-[10px] font-mono font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                  {zone.w}×{zone.h}m
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

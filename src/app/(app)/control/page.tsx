@@ -18,6 +18,9 @@ import {
   WifiOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 function DPadButton({
   icon: Icon,
@@ -35,14 +38,14 @@ function DPadButton({
       onTouchStart={onPress}
       onClick={onPress}
       className={cn(
-        "w-16 h-16 rounded-2xl bg-navy-800 border border-navy-700/50 flex flex-col items-center justify-center gap-0.5",
-        "active:scale-90 active:bg-green-500/10 active:border-green-500/30 active:shadow-glow",
-        "transition-all duration-150",
+        "w-16 h-16 rounded-2xl bg-surface border border-border flex flex-col items-center justify-center gap-1",
+        "active:scale-95 active:bg-surface-hover hover:bg-surface-hover",
+        "transition-all duration-150 shadow-sm",
         className,
       )}
     >
-      <Icon className="w-5 h-5 text-slate-300" />
-      <span className="text-[9px] text-slate-500">{label}</span>
+      <Icon className="w-5 h-5 text-foreground" />
+      <span className="text-[10px] text-muted-foreground font-medium">{label}</span>
     </button>
   );
 }
@@ -64,41 +67,43 @@ export default function ControlPage() {
   ];
 
   return (
-    <div className="page-container">
+    <div className="page-container flex flex-col gap-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-white">{t("control.title")}</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("control.title")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             {t("control.subtitle")}
           </p>
         </div>
-        <span className={isConnected ? "badge-online" : "badge-offline"}>
+        <Badge variant={isConnected ? "success" : "destructive"} className="gap-1.5 py-1">
           {isConnected ? (
             <Wifi className="w-3 h-3" />
           ) : (
             <WifiOff className="w-3 h-3" />
           )}
           {isConnected ? t("dashboard.online") : t("dashboard.offline")}
-        </span>
+        </Badge>
       </div>
 
       {/* Last Command */}
-      <div className="glass-card p-3 mb-6 flex items-center justify-between animate-fade-in">
-        <span className="text-xs text-slate-400">
+      <Card className="p-4 flex items-center justify-between animate-fade-in shadow-subtle border-l-4 border-l-emerald-500">
+        <span className="text-sm text-muted-foreground font-medium">
           {t("control.lastCommand")}
         </span>
-        <span className="text-sm font-mono text-green-400">{lastCommand}</span>
-      </div>
+        <span className="text-sm font-mono font-semibold text-foreground bg-muted px-2 py-0.5 rounded">
+          {lastCommand}
+        </span>
+      </Card>
 
       {/* D-Pad */}
-      <div className="flex flex-col items-center mb-8 animate-fade-in">
+      <div className="flex flex-col items-center animate-fade-in py-4">
         <DPadButton
           icon={ArrowUp}
           label="FWD"
           onPress={() => sendCommand("FORWARD")}
         />
-        <div className="flex items-center gap-4 my-2">
+        <div className="flex items-center gap-4 my-4">
           <DPadButton
             icon={ArrowLeft}
             label="LEFT"
@@ -107,10 +112,10 @@ export default function ControlPage() {
           <button
             title="Stop"
             onClick={() => sendCommand("STOP")}
-            className="w-16 h-16 rounded-full bg-navy-700 border-2 border-green-500/30 flex items-center justify-center
-                     active:scale-90 active:bg-green-500/20 active:shadow-glow-lg transition-all duration-150"
+            className="w-16 h-16 rounded-full bg-destructive/10 border-2 border-destructive/20 flex items-center justify-center
+                     active:scale-95 active:bg-destructive/20 transition-all duration-150 shadow-sm"
           >
-            <CircleStop className="w-6 h-6 text-green-400" />
+            <CircleStop className="w-6 h-6 text-destructive" />
           </button>
           <DPadButton
             icon={ArrowRight}
@@ -126,82 +131,84 @@ export default function ControlPage() {
       </div>
 
       {/* Speed Mode */}
-      <h2 className="section-title flex items-center gap-2">
-        <Gauge className="w-4 h-4 text-blue-400" /> {t("control.speedMode")}
-      </h2>
-      <div className="grid grid-cols-3 gap-3 mb-8">
-        {speedModes.map((mode) => (
-          <button
-            key={mode.value}
-            onClick={() => {
-              setSpeedMode(mode.value);
-              addLog(`Speed set to ${mode.label}`, "info");
-            }}
-            className={cn(
-              "glass-card p-3 flex flex-col items-center gap-1 transition-all duration-200 active:scale-95",
-              speedMode === mode.value &&
-                "border-green-500/40 shadow-glow bg-green-500/5",
-            )}
-          >
-            <span className="text-xl">{mode.icon}</span>
-            <span
+      <section>
+        <h2 className="section-title flex items-center gap-2 mb-3">
+          <Gauge className="w-4 h-4 text-muted-foreground" /> {t("control.speedMode")}
+        </h2>
+        <div className="grid grid-cols-3 gap-3">
+          {speedModes.map((mode) => (
+            <button
+              key={mode.value}
+              onClick={() => {
+                setSpeedMode(mode.value);
+                addLog(`Speed set to ${mode.label}`, "info");
+              }}
               className={cn(
-                "text-xs font-medium",
-                speedMode === mode.value ? "text-green-400" : "text-slate-400",
+                "rounded-xl border p-4 flex flex-col items-center gap-2 transition-all duration-200 active:scale-95 shadow-sm",
+                speedMode === mode.value 
+                  ? "border-emerald-500 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 font-semibold" 
+                  : "border-border bg-surface text-muted-foreground hover:bg-surface-hover"
               )}
             >
-              {mode.label}
-            </span>
-          </button>
-        ))}
-      </div>
+              <span className="text-2xl">{mode.icon}</span>
+              <span className="text-xs">
+                {mode.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Actions */}
-      <h2 className="section-title">{t("control.actions")}</h2>
-      <div className="grid grid-cols-3 gap-3 mb-8">
-        <button
-          onClick={() => {
-            sendCommand("WATER");
-            addLog("Watering plants...", "success");
-          }}
-          className="glass-card-hover p-4 flex flex-col items-center gap-2 active:scale-95"
-        >
-          <Droplets className="w-6 h-6 text-blue-400" />
-          <span className="text-xs text-slate-300">{t("control.water")}</span>
-        </button>
-        <button
-          onClick={() => {
-            sendCommand("WEED");
-            addLog("Weeding started...", "success");
-          }}
-          className="glass-card-hover p-4 flex flex-col items-center gap-2 active:scale-95"
-        >
-          <Leaf className="w-6 h-6 text-green-400" />
-          <span className="text-xs text-slate-300">{t("control.weed")}</span>
-        </button>
-        <button
-          onClick={() => {
-            sendCommand("SEED");
-            addLog("Seeding initiated...", "success");
-          }}
-          className="glass-card-hover p-4 flex flex-col items-center gap-2 active:scale-95"
-        >
-          <Sprout className="w-6 h-6 text-amber-400" />
-          <span className="text-xs text-slate-300">{t("control.seed")}</span>
-        </button>
-      </div>
+      <section>
+        <h2 className="section-title mb-3">{t("control.actions")}</h2>
+        <div className="grid grid-cols-3 gap-3">
+          <button
+            onClick={() => {
+              sendCommand("WATER");
+              addLog("Watering plants...", "success");
+            }}
+            className="rounded-xl border border-border bg-surface hover:bg-surface-hover transition-colors p-4 flex flex-col items-center gap-2 active:scale-95 shadow-subtle"
+          >
+            <Droplets className="w-6 h-6 text-blue-500" />
+            <span className="text-xs font-medium text-foreground">{t("control.water")}</span>
+          </button>
+          <button
+            onClick={() => {
+              sendCommand("WEED");
+              addLog("Weeding started...", "success");
+            }}
+            className="rounded-xl border border-border bg-surface hover:bg-surface-hover transition-colors p-4 flex flex-col items-center gap-2 active:scale-95 shadow-subtle"
+          >
+            <Leaf className="w-6 h-6 text-emerald-500" />
+            <span className="text-xs font-medium text-foreground">{t("control.weed")}</span>
+          </button>
+          <button
+            onClick={() => {
+              sendCommand("SEED");
+              addLog("Seeding initiated...", "success");
+            }}
+            className="rounded-xl border border-border bg-surface hover:bg-surface-hover transition-colors p-4 flex flex-col items-center gap-2 active:scale-95 shadow-subtle"
+          >
+            <Sprout className="w-6 h-6 text-amber-500" />
+            <span className="text-xs font-medium text-foreground">{t("control.seed")}</span>
+          </button>
+        </div>
+      </section>
 
       {/* Emergency Stop */}
-      <button
+      <Button
+        variant="destructive"
+        size="lg"
         onClick={() => {
           sendCommand("EMERGENCY_STOP");
           addLog("⚠️ EMERGENCY STOP ACTIVATED", "error");
         }}
-        className="w-full btn-danger py-5 flex items-center justify-center gap-3 text-lg shadow-[0_0_20px_rgba(239,68,68,0.3)]"
+        className="w-full h-14 text-base font-bold tracking-wide mt-2"
       >
-        <OctagonX className="w-7 h-7" />
+        <OctagonX className="w-5 h-5 mr-2" />
         {t("control.emergencyStop")}
-      </button>
+      </Button>
     </div>
   );
 }

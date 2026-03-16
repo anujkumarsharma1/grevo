@@ -25,8 +25,8 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 glass-card border-t border-navy-700/50 safe-bottom">
-      <div className="flex items-center justify-around h-16 max-w-lg mx-auto">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 glass border-t border-border safe-bottom">
+      <div className="flex items-center justify-around h-16 max-w-md mx-auto px-2">
         {tabs.map((tab) => {
           const isActive = pathname === tab.href;
           const Icon = tab.icon;
@@ -35,23 +35,23 @@ export default function BottomNav() {
               key={tab.href}
               href={tab.href}
               className={cn(
-                "flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all duration-200",
+                "flex flex-col items-center gap-1 min-w-[64px] py-2 rounded-lg transition-all duration-200",
                 isActive
-                  ? "text-green-400"
-                  : "text-slate-500 hover:text-slate-300 active:scale-95"
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground active:scale-95"
               )}
             >
               <Icon
                 className={cn(
                   "w-5 h-5 transition-all duration-200",
-                  isActive && "drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+                  isActive && "scale-110"
                 )}
               />
-              <span className={cn("text-[10px] font-medium", isActive && "glow-text")}>
+              <span className="text-[10px] font-medium">
                 {tab.label}
               </span>
               {isActive && (
-                <div className="absolute bottom-1 w-1 h-1 rounded-full bg-green-400 shadow-glow" />
+                <div className="absolute top-1 w-1.5 h-1.5 rounded-full bg-foreground" />
               )}
             </Link>
           );

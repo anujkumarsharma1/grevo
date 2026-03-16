@@ -171,25 +171,25 @@ export default function Chatbot() {
 
       {/* Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-16 right-0 left-0 z-[55] mx-2 sm:left-auto sm:right-4 sm:w-96 h-[320px] flex flex-col glass-card border-green-500/20 overflow-hidden animate-slide-up">
+        <div className="fixed bottom-16 right-0 left-0 z-[55] mx-2 sm:left-auto sm:right-4 sm:w-96 h-[320px] flex flex-col bg-background border border-border rounded-xl shadow-float overflow-hidden animate-slide-up">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-navy-700/50 bg-navy-800/90">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface/90 backdrop-blur-md">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-green-500/15 flex items-center justify-center">
-                <Bot className="w-4 h-4 text-green-400" />
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center">
+                <Bot className="w-4 h-4 text-emerald-500" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-semibold text-foreground">
                   {t("chatbot.title")}
                 </p>
-                <p className="text-[10px] text-green-400">● Online</p>
+                <p className="text-[10px] font-medium text-emerald-500">● Online</p>
               </div>
             </div>
             <button
               onClick={clearChat}
               title="Clear chat"
               aria-label="Clear chat"
-              className="text-slate-500 hover:text-slate-300 p-1"
+              className="text-muted-foreground hover:text-foreground p-1 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -210,10 +210,10 @@ export default function Chatbot() {
               >
                 <div
                   className={cn(
-                    "max-w-[80%] px-3 py-2 rounded-2xl text-sm whitespace-pre-line",
+                    "max-w-[80%] px-3 py-2 rounded-2xl text-sm whitespace-pre-line shadow-sm",
                     msg.role === "user"
-                      ? "bg-blue-600 text-white rounded-br-md"
-                      : "bg-navy-700 text-slate-200 rounded-bl-md border border-navy-600/50",
+                      ? "bg-emerald-600 text-white rounded-br-md"
+                      : "bg-surface text-foreground rounded-bl-md border border-border",
                   )}
                 >
                   {msg.text}
@@ -223,7 +223,7 @@ export default function Chatbot() {
           </div>
 
           {/* Input */}
-          <div className="px-3 py-2 border-t border-navy-700/50 bg-navy-800/90">
+          <div className="px-3 py-2 border-t border-border bg-surface/90 backdrop-blur-md">
             <div className="flex items-center gap-2">
               <input
                 ref={inputRef}
@@ -232,13 +232,13 @@ export default function Chatbot() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSend()}
                 placeholder={t("chatbot.placeholder")}
-                className="flex-1 bg-navy-700/60 text-sm text-slate-200 placeholder:text-slate-500 px-3 py-2.5 rounded-xl border border-navy-600/50 focus:outline-none focus:border-green-500/40"
+                className="flex-1 bg-background text-sm text-foreground placeholder:text-muted-foreground px-3 py-2.5 rounded-xl border border-border focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all font-medium"
               />
               <button
                 onClick={handleSend}
                 title="Send message"
                 aria-label="Send message"
-                className="w-10 h-10 rounded-xl bg-green-500 text-white flex items-center justify-center active:scale-90 transition-transform"
+                className="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center active:scale-90 transition-transform shadow-sm"
               >
                 <Send className="w-4 h-4" />
               </button>

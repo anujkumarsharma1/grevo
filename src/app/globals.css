@@ -6,20 +6,40 @@
 
 @layer base {
   :root {
-    --background: #0f172a;
-    --foreground: #e2e8f0;
-    --card: #1e293b;
-    --card-foreground: #e2e8f0;
-    --primary: #39ff14;
-    --primary-foreground: #0f172a;
-    --accent: #3b82f6;
-    --muted: #334155;
-    --muted-foreground: #94a3b8;
-    --border: #334155;
-    --ring: #39ff14;
+    --background: #ffffff;
+    --foreground: #09090b;
+    --surface: #ffffff;
+    --surface-hover: #f4f4f5;
+    --border: #e4e4e7;
+    --primary: #18181b;
+    --primary-foreground: #fafafa;
+    --primary-hover: #27272a;
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+    --destructive: #ef4444;
+    --destructive-foreground: #fafafa;
+    --ring: #18181b;
+    --radius: 0.75rem;
+  }
+  
+  .dark {
+    --background: #09090b; /* Very dark, nearly black */
+    --foreground: #fafafa;
+    --surface: #18181b;
+    --surface-hover: #27272a;
+    --border: #27272a;
+    --primary: #fafafa;
+    --primary-foreground: #09090b;
+    --primary-hover: #e4e4e7;
+    --muted: #27272a;
+    --muted-foreground: #a1a1aa;
+    --destructive: #7f1d1d;
+    --destructive-foreground: #fca5a5;
+    --ring: #fafafa;
   }
 
   * {
+    @apply border-border;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
   }
@@ -29,74 +49,68 @@
   }
 
   body {
-    @apply bg-navy-900 text-slate-200 font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased;
     overscroll-behavior: none;
   }
 
-  /* Hide scrollbar */
+  /* Fix autocomplete background and text color in dark mode */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus, 
+  input:-webkit-autofill:active{
+      -webkit-box-shadow: 0 0 0 30px var(--surface) inset !important;
+      -webkit-text-fill-color: var(--foreground) !important;
+      transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Refined minimal scrollbar */
   ::-webkit-scrollbar {
-    display: none;
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-zinc-500/30 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-zinc-500/50;
   }
   * {
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-foreground) transparent;
   }
 }
 
 @layer components {
-  .glass-card {
-    @apply bg-navy-800/80 backdrop-blur-xl border border-navy-700/50 rounded-2xl;
-  }
-
-  .glass-card-hover {
-    @apply glass-card transition-all duration-300 hover:border-neon-green/30 hover:shadow-glow;
-  }
-
-  .glow-border {
-    @apply border border-neon-green/20 shadow-glow;
-  }
-
-  .glow-text {
-    text-shadow: 0 0 10px rgba(57, 255, 20, 0.5);
-  }
-
-  .btn-primary {
-    @apply bg-neon-green text-navy-900 font-semibold px-6 py-3 rounded-xl
-           active:scale-95 transition-all duration-200
-           shadow-glow hover:shadow-glow-lg;
-  }
-
-  .btn-danger {
-    @apply bg-red-600 text-white font-bold px-6 py-4 rounded-xl
-           active:scale-95 transition-all duration-200
-           shadow-[0_0_15px_rgba(239,68,68,0.4)];
-  }
-
-  .sensor-card {
-    @apply glass-card p-4 flex flex-col gap-2;
-  }
-
+  /* Layout utilities */
   .page-container {
-    @apply min-h-screen pb-24 px-4 pt-4;
+    @apply min-h-screen pb-24 px-4 pt-6 max-w-5xl mx-auto;
   }
 
   .section-title {
-    @apply text-lg font-semibold text-slate-200 mb-3;
+    @apply text-lg font-semibold tracking-tight text-foreground mb-4;
   }
 
+  /* Status Badges */
   .badge-online {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-           bg-neon-green/10 text-neon-green border border-neon-green/20;
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-500 border border-emerald-500/20;
   }
 
   .badge-offline {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-           bg-red-500/10 text-red-400 border border-red-500/20;
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-500 border border-red-500/20;
   }
 }
 
 @layer utilities {
   .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 1rem);
+  }
+  
+  .glass {
+    @apply backdrop-blur-md;
+    background-color: rgba(9, 9, 11, 0.8);
   }
 
   .animate-delay-100 {

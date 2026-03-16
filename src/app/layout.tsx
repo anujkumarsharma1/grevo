@@ -31,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-navy-900">{children}</body>
+      <body className="min-h-screen bg-background antialiased flex flex-col">{children}</body>
     </html>
   );
 }

@@ -86,25 +86,26 @@ interface RobotState {
   clearLogs: () => void;
 
   // Settings
-  theme: "dark" | "light";
   language: string;
-  setTheme: (t: "dark" | "light") => void;
   setLanguage: (l: string) => void;
 
   // Auth
   isAuthenticated: boolean;
-  login: (email: string, password: string) => boolean;
+  user: { name: string; email: string } | null;
+  login: (name: string, email: string, password: string) => boolean;
   logout: () => void;
 
   // Telemetry update
-  updateTelemetry: (data: Partial<{
-    battery: number;
-    soilMoisture: number;
-    temperature: number;
-    humidity: number;
-    waterTankLevel: number;
-    obstacleDetected: boolean;
-  }>) => void;
+  updateTelemetry: (
+    data: Partial<{
+      battery: number;
+      soilMoisture: number;
+      temperature: number;
+      humidity: number;
+      waterTankLevel: number;
+      obstacleDetected: boolean;
+    }>,
+  ) => void;
 
   // Automation
   automationRules: AutomationRule[];
@@ -138,9 +139,24 @@ let chatCounter = 0;
 // ─── Initial Data ────────────────────────────────────────────────────────────
 
 const initialLogs: LogEntry[] = [
-  { id: "l0", timestamp: new Date().toISOString(), message: "System initialized", type: "info" },
-  { id: "l1", timestamp: new Date().toISOString(), message: "Connected to robot", type: "success" },
-  { id: "l2", timestamp: new Date().toISOString(), message: "Sensor calibration complete", type: "info" },
+  {
+    id: "l0",
+    timestamp: new Date().toISOString(),
+    message: "System initialized",
+    type: "info",
+  },
+  {
+    id: "l1",
+    timestamp: new Date().toISOString(),
+    message: "Connected to robot",
+    type: "success",
+  },
+  {
+    id: "l2",
+    timestamp: new Date().toISOString(),
+    message: "Sensor calibration complete",
+    type: "info",
+  },
 ];
 
 const defaultDeviceHealth: DeviceHealth = {
@@ -154,8 +170,22 @@ const defaultDeviceHealth: DeviceHealth = {
 };
 
 const defaultRules: AutomationRule[] = [
-  { id: "r0", sensor: "soilMoisture", operator: "lt", threshold: 400, action: "water", enabled: true },
-  { id: "r1", sensor: "temperature", operator: "gt", threshold: 38, action: "stop", enabled: false },
+  {
+    id: "r0",
+    sensor: "soilMoisture",
+    operator: "lt",
+    threshold: 400,
+    action: "water",
+    enabled: true,
+  },
+  {
+    id: "r1",
+    sensor: "temperature",
+    operator: "gt",
+    threshold: 38,
+    action: "stop",
+    enabled: false,
+  },
 ];
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
@@ -165,6 +195,27 @@ function getPersistedLanguage(): string {
     return localStorage.getItem("grevo_language") || "en";
   }
   return "en";
+}
+
+function getPersistedAuth(): boolean {
+  if (typeof window !== "undefined") {
+    return !!localStorage.getItem("grevo_token");
+  }
+  return false;
+}
+
+function getPersistedUser(): { name: string; email: string } | null {
+  if (typeof window !== "undefined") {
+    const userStr = localStorage.getItem("grevo_user");
+    if (userStr) {
+      try {
+        return JSON.parse(userStr);
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
 }
 
 // ─── Store ───────────────────────────────────────────────────────────────────
@@ -211,9 +262,7 @@ export const useRobotStore = create<RobotState>((set, get) => ({
   clearLogs: () => set({ logs: [] }),
 
   // Settings
-  theme: "dark",
   language: getPersistedLanguage(),
-  setTheme: (t) => set({ theme: t }),
   setLanguage: (l) => {
     if (typeof window !== "undefined") {
       localStorage.setItem("grevo_language", l);
@@ -222,14 +271,16 @@ export const useRobotStore = create<RobotState>((set, get) => ({
   },
 
   // Auth
-  isAuthenticated: false,
-  login: (email, password) => {
-    if (email && password) {
+  isAuthenticated: getPersistedAuth(),
+  user: getPersistedUser(),
+  login: (name, email, password) => {
+    if (name && email && password) {
       const token = btoa(`${email}:${Date.now()}`);
       if (typeof window !== "undefined") {
         localStorage.setItem("grevo_token", token);
+        localStorage.setItem("grevo_user", JSON.stringify({ name, email }));
       }
-      set({ isAuthenticated: true });
+      set({ isAuthenticated: true, user: { name, email } });
       return true;
     }
     return false;
@@ -237,8 +288,9 @@ export const useRobotStore = create<RobotState>((set, get) => ({
   logout: () => {
     if (typeof window !== "undefined") {
       localStorage.removeItem("grevo_token");
+      localStorage.removeItem("grevo_user");
     }
-    set({ isAuthenticated: false });
+    set({ isAuthenticated: false, user: null });
   },
 
   // Telemetry update
@@ -268,12 +320,14 @@ export const useRobotStore = create<RobotState>((set, get) => ({
   toggleAutomationRule: (id) => {
     set((s) => ({
       automationRules: s.automationRules.map((r) =>
-        r.id === id ? { ...r, enabled: !r.enabled } : r
+        r.id === id ? { ...r, enabled: !r.enabled } : r,
       ),
     }));
   },
   deleteAutomationRule: (id) => {
-    set((s) => ({ automationRules: s.automationRules.filter((r) => r.id !== id) }));
+    set((s) => ({
+      automationRules: s.automationRules.filter((r) => r.id !== id),
+    }));
   },
 
   // Alerts
@@ -290,7 +344,9 @@ export const useRobotStore = create<RobotState>((set, get) => ({
   },
   dismissAlert: (id) => {
     set((s) => ({
-      alerts: s.alerts.map((a) => (a.id === id ? { ...a, dismissed: true } : a)),
+      alerts: s.alerts.map((a) =>
+        a.id === id ? { ...a, dismissed: true } : a,
+      ),
     }));
   },
   clearAlerts: () => set({ alerts: [] }),

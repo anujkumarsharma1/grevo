@@ -14,6 +14,8 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export default function SubscriptionPage() {
   const { t } = useTranslation();
@@ -42,7 +44,7 @@ export default function SubscriptionPage() {
       price: "₹2,499",
       period: t("subscription.month"),
       icon: Crown,
-      color: "#22c55e",
+      color: "#10b981",
       popular: true,
       features: [
         { text: t("subscription.multiRobot"), icon: Bot },
@@ -56,75 +58,79 @@ export default function SubscriptionPage() {
   ];
 
   return (
-    <div className="page-container">
-      <div className="text-center mb-8">
-        <h1 className="text-xl font-bold text-white">
+    <div className="page-container flex flex-col gap-6">
+      <div className="text-center pt-2 pb-4">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">
           {t("subscription.title")}
         </h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-sm font-medium text-muted-foreground mt-2 max-w-sm mx-auto">
           {t("subscription.subtitle")}
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-6">
         {plans.map((plan) => {
           const isSelected = selected === plan.id;
           const Icon = plan.icon;
 
           return (
-            <button
+            <Card
               key={plan.id}
+              role="button"
+              tabIndex={0}
               onClick={() => setSelected(plan.id)}
               className={cn(
-                "w-full glass-card p-5 text-left transition-all duration-300 active:scale-[0.98] relative overflow-hidden",
-                isSelected && "border-green-500/40 shadow-glow",
+                "w-full p-5 text-left transition-all duration-300 active:scale-[0.98] relative overflow-hidden cursor-pointer",
+                isSelected ? "border-emerald-500 ring-1 ring-emerald-500/50 shadow-md transform scale-[1.02]" : "hover:border-muted-foreground/30",
               )}
             >
               {plan.popular && (
-                <div className="absolute top-0 right-0 bg-green-500 text-navy-900 text-[10px] font-bold px-3 py-1 rounded-bl-xl">
+                <div className="absolute top-0 right-0 bg-emerald-500 text-white text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-bl-xl shadow-sm">
                   {t("subscription.popular")}
                 </div>
               )}
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-4 mb-5">
                 <style
                   dangerouslySetInnerHTML={{
                     __html: `.plan-bg-${plan.id} { background-color: ${plan.color}15; } .plan-text-${plan.id} { color: ${plan.color}; }`,
                   }}
                 />
                 <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center plan-bg-${plan.id}`}
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center plan-bg-${plan.id}`}
                 >
-                  <Icon className={`w-5 h-5 plan-text-${plan.id}`} />
+                  <Icon className={`w-6 h-6 plan-text-${plan.id}`} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">
+                  <h3 className="text-lg font-bold tracking-tight text-foreground">
                     {plan.name}
                   </h3>
-                  <div className="flex items-baseline gap-0.5">
+                  <div className="flex items-baseline gap-1 mt-0.5">
                     <span className={`text-2xl font-bold plan-text-${plan.id}`}>
                       {plan.price}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs font-semibold text-muted-foreground">
                       {plan.period}
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="space-y-2.5">
+              
+              <div className="space-y-3 mb-6 bg-muted/30 p-4 rounded-xl">
                 {plan.features.map((f, i) => (
-                  <div key={i} className="flex items-center gap-2.5">
-                    <Check className="w-4 h-4 text-green-400 shrink-0" />
-                    <span className="text-sm text-slate-300">{f.text}</span>
+                  <div key={i} className="flex items-center gap-3">
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span className="text-sm font-medium text-foreground">{f.text}</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-5">
+
+              <div>
                 <div
                   className={cn(
-                    "w-full py-3 rounded-xl text-center text-sm font-semibold transition-all",
+                    "w-full py-3 rounded-xl text-center text-sm font-bold transition-all",
                     isSelected
-                      ? "bg-green-500 text-navy-900 shadow-glow"
-                      : "bg-navy-700/50 text-slate-400",
+                      ? "bg-emerald-500 text-white shadow-sm"
+                      : "bg-muted text-muted-foreground group-hover:bg-muted/80",
                   )}
                 >
                   {isSelected
@@ -132,15 +138,17 @@ export default function SubscriptionPage() {
                     : t("subscription.selectPlan")}
                 </div>
               </div>
-            </button>
+            </Card>
           );
         })}
       </div>
 
-      <button className="w-full btn-primary py-4 mt-6 text-base">
-        {t("subscription.continueWith")}{" "}
-        {plans.find((p) => p.id === selected)?.name}
-      </button>
+      <div className="mt-4 pb-8">
+        <Button size="lg" className="w-full text-base font-bold shadow-sm h-14">
+          {t("subscription.continueWith")}{" "}
+          {plans.find((p) => p.id === selected)?.name}
+        </Button>
+      </div>
     </div>
   );
 }

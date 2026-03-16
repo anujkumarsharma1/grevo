@@ -20,6 +20,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 
 function SensorCard({
   icon: Icon,
@@ -41,26 +42,29 @@ function SensorCard({
   const pct = Math.min((value / max) * 100, 100);
 
   return (
-    <div className={cn("glass-card p-4 animate-fade-in", delay)}>
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${color}15` }}>
+    <Card className={cn("p-4 animate-fade-in shadow-subtle flex flex-col gap-3", delay)}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted">
             <Icon className="w-4 h-4" style={{ color }} />
           </div>
-          <span className="text-sm text-slate-300 font-medium">{label}</span>
+          <span className="text-sm font-medium text-muted-foreground">{label}</span>
         </div>
-        <span className="text-lg font-bold text-white">
-          {value}<span className="text-xs font-normal text-slate-400 ml-1">{unit}</span>
+        <span className="text-lg font-bold tracking-tight text-foreground flex items-baseline">
+          {value}<span className="text-xs font-normal text-muted-foreground ml-1">{unit}</span>
         </span>
       </div>
-      <div className="h-2 bg-navy-700 rounded-full overflow-hidden">
-        <div className="h-full rounded-full transition-all duration-700 ease-out" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}88, ${color})`, boxShadow: `0 0 8px ${color}40` }} />
+      <div className="h-2 bg-muted rounded-full overflow-hidden">
+        <div 
+          className="h-full rounded-full transition-all duration-700 ease-out" 
+          style={{ width: `${pct}%`, backgroundColor: color }} 
+        />
       </div>
-      <div className="flex justify-between mt-1">
-        <span className="text-[10px] text-slate-500">0</span>
-        <span className="text-[10px] text-slate-500">{max}{unit}</span>
+      <div className="flex justify-between">
+        <span className="text-[10px] font-medium text-muted-foreground">0</span>
+        <span className="text-[10px] font-medium text-muted-foreground">{max}{unit}</span>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -69,70 +73,72 @@ export default function TelemetryPage() {
   const { battery, soilMoisture, temperature, humidity, obstacleDetected, telemetryHistory } = useRobotStore();
 
   return (
-    <div className="page-container">
-      <div className="flex items-center justify-between mb-6">
+    <div className="page-container flex flex-col gap-6">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-white">{t("telemetry.title")}</h1>
-          <p className="text-xs text-slate-400 mt-0.5">{t("telemetry.subtitle")}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("telemetry.title")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t("telemetry.subtitle")}</p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          <span className="text-xs text-green-400 font-medium">{t("telemetry.live")}</span>
+        <div className="flex items-center gap-2 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-xs text-emerald-500 font-medium">{t("telemetry.live")}</span>
         </div>
       </div>
 
-      <div className="space-y-3 mb-6">
-        <SensorCard icon={Battery} label={t("dashboard.battery")} value={battery} unit="V" max={30} color="#22c55e" delay="animate-delay-100" />
+      <div className="space-y-3">
+        <SensorCard icon={Battery} label={t("dashboard.battery")} value={battery} unit="V" max={30} color="#10b981" delay="animate-delay-100" />
         <SensorCard icon={Droplets} label={t("dashboard.soilMoisture")} value={soilMoisture} unit="" max={1024} color="#3b82f6" delay="animate-delay-200" />
         <SensorCard icon={Thermometer} label={t("dashboard.temperature")} value={temperature} unit="°C" max={50} color="#f59e0b" delay="animate-delay-300" />
-        <SensorCard icon={Wind} label={t("dashboard.humidity")} value={humidity} unit="%" max={100} color="#22d3ee" delay="animate-delay-400" />
+        <SensorCard icon={Wind} label={t("dashboard.humidity")} value={humidity} unit="%" max={100} color="#06b6d4" delay="animate-delay-400" />
       </div>
 
-      <div className={cn("glass-card p-4 mb-6 flex items-center gap-3 animate-fade-in", obstacleDetected && "border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.15)]")}>
-        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", obstacleDetected ? "bg-red-500/10" : "bg-green-500/10")}>
-          <ShieldAlert className={cn("w-5 h-5", obstacleDetected ? "text-red-400" : "text-green-400")} />
+      <Card className={cn("p-4 flex items-center gap-4 animate-fade-in", obstacleDetected && "border-destructive/30 bg-destructive/5")}>
+        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", obstacleDetected ? "bg-destructive/10" : "bg-emerald-500/10")}>
+          <ShieldAlert className={cn("w-5 h-5", obstacleDetected ? "text-destructive" : "text-emerald-500")} />
         </div>
         <div>
-          <p className="text-sm font-medium text-slate-200">{t("telemetry.obstacleSensors")}</p>
-          <p className={cn("text-xs", obstacleDetected ? "text-red-400" : "text-green-400")}>
+          <p className="text-sm font-semibold tracking-tight text-foreground">{t("telemetry.obstacleSensors")}</p>
+          <p className={cn("text-xs font-medium mt-0.5", obstacleDetected ? "text-destructive" : "text-emerald-500")}>
             {obstacleDetected ? t("telemetry.obstacleDetected") : t("telemetry.pathClear")}
           </p>
         </div>
-      </div>
+      </Card>
 
-      <h2 className="section-title flex items-center gap-2">
-        <Activity className="w-4 h-4 text-blue-400" /> {t("telemetry.liveCharts")}
-      </h2>
+      <section>
+        <h2 className="section-title flex items-center gap-2 mb-3">
+          <Activity className="w-4 h-4 text-muted-foreground" /> {t("telemetry.liveCharts")}
+        </h2>
 
-      <div className="space-y-4">
-        <div className="glass-card p-4 animate-fade-in">
-          <p className="text-xs text-slate-400 mb-3">{t("telemetry.batteryAndSoil")}</p>
-          <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={telemetryHistory}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="timestamp" tick={{ fill: "#64748b", fontSize: 9 }} />
-              <YAxis tick={{ fill: "#64748b", fontSize: 9 }} />
-              <Tooltip contentStyle={{ backgroundColor: "#1e293b", border: "1px solid #334155", borderRadius: "12px", color: "#e2e8f0", fontSize: "11px" }} />
-              <Line type="monotone" dataKey="battery" stroke="#22c55e" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="soilMoisture" stroke="#3b82f6" strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+        <div className="space-y-4">
+          <Card className="p-4 animate-fade-in shadow-subtle">
+            <p className="text-xs font-medium text-muted-foreground mb-4">{t("telemetry.batteryAndSoil")}</p>
+            <ResponsiveContainer width="100%" height={180}>
+              <LineChart data={telemetryHistory}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="timestamp" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
+                <Tooltip contentStyle={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", color: "var(--foreground)", fontSize: "12px", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)" }} />
+                <Line type="monotone" dataKey="battery" stroke="#10b981" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="soilMoisture" stroke="#3b82f6" strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </Card>
+
+          <Card className="p-4 animate-fade-in shadow-subtle">
+            <p className="text-xs font-medium text-muted-foreground mb-4">{t("telemetry.tempAndHumidity")}</p>
+            <ResponsiveContainer width="100%" height={180}>
+              <LineChart data={telemetryHistory}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="timestamp" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} axisLine={false} tickLine={false} width={30} />
+                <Tooltip contentStyle={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", color: "var(--foreground)", fontSize: "12px", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)" }} />
+                <Line type="monotone" dataKey="temperature" stroke="#f59e0b" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="humidity" stroke="#06b6d4" strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </Card>
         </div>
-
-        <div className="glass-card p-4 animate-fade-in">
-          <p className="text-xs text-slate-400 mb-3">{t("telemetry.tempAndHumidity")}</p>
-          <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={telemetryHistory}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="timestamp" tick={{ fill: "#64748b", fontSize: 9 }} />
-              <YAxis tick={{ fill: "#64748b", fontSize: 9 }} />
-              <Tooltip contentStyle={{ backgroundColor: "#1e293b", border: "1px solid #334155", borderRadius: "12px", color: "#e2e8f0", fontSize: "11px" }} />
-              <Line type="monotone" dataKey="temperature" stroke="#f59e0b" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="humidity" stroke="#22d3ee" strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }
